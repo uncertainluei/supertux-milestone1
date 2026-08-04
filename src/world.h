@@ -48,6 +48,7 @@ private:
   int distro_counter;
   bool counting_distros;
   int currentmusic;
+  int scroll_space;
 
   static World* current_;
 public:

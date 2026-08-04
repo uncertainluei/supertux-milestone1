@@ -934,13 +934,23 @@ WorldMap::at_level()
 void
 WorldMap::draw(const Point& offset)
 {
+  clearscreen(31, 70, 120); // In case of screen sizes larger than the world map
+
+  int xx, yy;
   for(int y = 0; y < height; ++y)
+  {
+    yy = y*32 + offset.y;
+    if (yy >= screen->h) break;
+
     for(int x = 0; x < width; ++x)
-      {
-        Tile* tile = at(Point(x, y));
-        tile->sprite->draw(x*32 + offset.x,
-                           y*32 + offset.y);
-      }
+    {
+      xx = x*32 + offset.x;
+      if (xx >= screen->w) break;
+
+      Tile* tile = at(Point(x, y));
+      tile->sprite->draw(xx, yy);
+    }
+  }
   
   for(Levels::iterator i = levels.begin(); i != levels.end(); ++i)
     {
@@ -1063,6 +1073,9 @@ WorldMap::display()
 
           if (offset.x < screen->w - width*32) offset.x = screen->w - width*32;
           if (offset.y < screen->h - height*32) offset.y = screen->h - height*32;
+
+          if (screen->w >= width*32) offset.x = screen->w/2 - width*16;
+          if (screen->h >= height*32) offset.y = screen->h/2 - height*16;
 #else
           offset.x = -tux_pos.x + 640/2;
           offset.y = -tux_pos.y + 480/2;

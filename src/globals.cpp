@@ -56,6 +56,8 @@ SDL_Texture* sdl_texture;
 SDL_GLContext glcontext;
 int glviewport_x, glviewport_y, glviewport_w, glviewport_h;
 
+bool last_use_gl;
+
 Text* black_text;
 Text* gold_text;
 Text* silver_text;

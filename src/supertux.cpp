@@ -40,7 +40,7 @@ int main(int argc, char * argv[])
   parseargs(argc, argv);
   
   st_audio_setup();
-  st_video_setup();
+  st_video_setup(true);
   st_joystick_setup();
   st_general_setup();
   st_menu();

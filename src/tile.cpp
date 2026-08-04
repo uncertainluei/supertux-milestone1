@@ -111,8 +111,16 @@ void TileManager::load_tileset(std::string filename)
               reader.read_int("data",       &tile->data);
               reader.read_int("anim-speed", &tile->anim_speed);
               reader.read_int("next-tile",  &tile->next_tile);
+
+              tile->height_fallback = tile->id;
+              if (!reader.read_int("height-fallback",  &tile->height_fallback))
+              {
+                if (tile->distro || tile->brick || tile->fullbox || tile->goal)
+                  tile->height_fallback = 0;
+              }
+
               reader.read_string_vector("images",  &tile->filenames);
-	      reader.read_string_vector("editor-images", &tile->editor_filenames);
+	            reader.read_string_vector("editor-images", &tile->editor_filenames);
 
               for(std::vector<std::string>::iterator it = tile->
                   filenames.begin();
@@ -186,30 +194,22 @@ void TileManager::load_tileset(std::string filename)
 void
 Tile::draw(float x, float y, unsigned int c, Uint8 alpha)
 {
-  if (c != 0)
-    {
-      Tile* ptile = TileManager::instance()->get(c);
-      if(ptile)
-        {
-          if(ptile->images.size() > 1)
-            {
-              ptile->images[( ((global_frame_counter*25) / ptile->anim_speed) % (ptile->images.size()))]->draw(x,y, alpha);
-            }
-          else if (ptile->images.size() == 1)
-            {
-              ptile->images[0]->draw(x,y, alpha);
-            }
-          else
-            {
-              //printf("Tile not dravable %u\n", c);
-            }
-        }
-    }
+  if (c == 0) return;
+
+  Tile* ptile = TileManager::instance()->get(c);
+  if (!ptile || ptile->images.size() == 0) return;
+
+  if(ptile->images.size() > 1)
+    ptile->images[( ((global_frame_counter*25) / ptile->anim_speed) % (ptile->images.size()))]->draw(x,y, alpha);
+  else
+    ptile->images[0]->draw(x,y, alpha);
 }
 
 void
 Tile::draw_stretched(float x, float y, int w, int h, unsigned int c, Uint8 alpha)
 {
+  if (c == 0) return;
+
   if (c != 0)
     {
       Tile* ptile = TileManager::instance()->get(c);
@@ -229,6 +229,19 @@ Tile::draw_stretched(float x, float y, int w, int h, unsigned int c, Uint8 alpha
             }
         }
     }
+}
+
+int
+Tile::get_fallback(int c, int passes)
+{
+  Tile* ptile;
+  for (; c != 0 && passes > 0; passes--)
+  {
+    ptile = TileManager::instance()->get(c);
+    if (!ptile) return 0;
+    c = ptile->height_fallback;
+  }
+  return c;
 }
 
 // EOF //

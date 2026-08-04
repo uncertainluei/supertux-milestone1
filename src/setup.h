@@ -38,7 +38,7 @@ void st_general_setup(void);
 void st_general_free();
 void st_video_setup_sdl(int wnd_x, int wnd_y);
 void st_video_setup_gl(int wnd_x, int wnd_y);
-void st_video_setup(void);
+void st_video_setup(bool force = false);
 void st_audio_setup(void);
 void st_joystick_setup(void);
 void st_shutdown(void);

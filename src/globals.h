@@ -89,6 +89,8 @@ extern SDL_Texture* sdl_texture;
 extern SDL_GLContext glcontext;
 extern int glviewport_x, glviewport_y, glviewport_w, glviewport_h;
 
+extern bool last_use_gl;
+
 extern Text* black_text;
 extern Text* gold_text;
 extern Text* silver_text;

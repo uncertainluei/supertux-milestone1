@@ -20,10 +20,8 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 
-#include <iostream>
 #include <math.h>
 #include <stdlib.h>
-#include <string.h>
 #include "badguy.h"
 #include "collision.h"
 #include "globals.h"
@@ -44,6 +42,10 @@ World::World(const std::string& filename)
   // FIXME: Move this to action and draw and everywhere else where the
   // world calls child functions
   current_ = this;
+
+  // the space that it takes for the screen to start scrolling, regarding
+  // screen bounds (in pixels)
+  scroll_space = (int)(screen->w*0.625f)-32;
 
   level = new Level(filename);
   tux.init();
@@ -183,7 +185,8 @@ World::activate_particle_systems()
 void
 World::draw()
 {
-  int y,x;
+  int y, x, x_scroll, xx, yy, y_end = (screen->h/32)+1;
+  unsigned int tile;
 
   /* Draw the real background */
   if(level->img_bkgd)
@@ -199,24 +202,47 @@ World::draw()
     }
 
   /* Draw background: */
-  for (y = 0; y < 15; ++y)
+  for (y = 0; y < y_end; ++y)
+  {
+    yy = y;
+    if (y >= level->height) yy = level->height-1;
+
+    for (x = 0; ; ++x)
     {
-      for (x = 0; x < 21; ++x)
-        {
-          Tile::draw(32*x - fmodf(scroll_x, 32), y * 32,
-                     level->bg_tiles[(int)y][(int)x + (int)(scroll_x / 32)]);
-        }
+      x_scroll = 32*x - fmodf(scroll_x, 32);
+      if (x_scroll >= screen->w) break;
+
+      xx = x+scroll_x/32;
+
+      tile = level->bg_tiles[level->get_tile_pos(xx, yy)];
+      if (y >= level->height)
+        tile = Tile::get_fallback(tile, y-level->height+1);
+
+      Tile::draw(x_scroll, y * 32, tile);
     }
+  }
 
   /* Draw interactive tiles: */
-  for (y = 0; y < 15; ++y)
+  for (y = 0; y < y_end; ++y)
+  {
+    yy = y;
+    if (y >= level->height) yy = level->height-1;
+
+    for (x = 0; ; ++x)
     {
-      for (x = 0; x < 21; ++x)
-        {
-          Tile::draw(32*x - fmodf(scroll_x, 32), y * 32,
-                     level->ia_tiles[(int)y][(int)x + (int)(scroll_x / 32)]);
-        }
+      x_scroll = 32*x - fmodf(scroll_x, 32);
+      if (x_scroll >= screen->w) break;
+
+      xx = x+scroll_x/32;
+
+      tile = level->ia_tiles[level->get_tile_pos(xx, yy)];
+      if (y >= level->height)
+        tile = Tile::get_fallback(tile, y-level->height+1);
+
+      Tile::draw(x_scroll, y * 32, tile);
     }
+  }
+
 
   /* (Bouncy bricks): */
   for (unsigned int i = 0; i < bouncy_bricks.size(); ++i)
@@ -243,14 +269,25 @@ World::draw()
     broken_bricks[i]->draw();
 
   /* Draw foreground: */
-  for (y = 0; y < 15; ++y)
+  for (y = 0; y < y_end; ++y)
+  {
+    yy = y;
+    if (y >= level->height) yy = level->height-1;
+
+    for (x = 0; ; ++x)
     {
-      for (x = 0; x < 21; ++x)
-        {
-          Tile::draw(32*x - fmodf(scroll_x, 32), y * 32,
-                     level->fg_tiles[(int)y][(int)x + (int)(scroll_x / 32)]);
-        }
+      x_scroll = 32*x - fmodf(scroll_x, 32);
+      if (x_scroll >= screen->w) break;
+
+      xx = x+scroll_x/32;
+
+      tile = level->fg_tiles[level->get_tile_pos(xx, yy)];
+      if (y >= level->height)
+        tile = Tile::get_fallback(tile, y-level->height+1);
+
+      Tile::draw(x_scroll, y * 32, tile);
     }
+  }
 
   /* Draw particle systems (foreground) */
   for(p = particle_systems.begin(); p != particle_systems.end(); ++p)
@@ -317,16 +354,8 @@ World::action(double frame_ratio)
   }
 }
 
-// the space that it takes for the screen to start scrolling, regarding
-// screen bounds (in pixels)
-#ifndef RES320X240
-#define X_SPACE (400-16)
-#else
-#define X_SPACE (80-16)
-#endif
-
 // the time it takes to move the camera (in ms)
-#define CHANGE_DIR_SCROLL_SPEED 2000
+#define CHANGE_DIR_SCROLL_SPEED 5000
 
 /* This functions takes cares of the scrolling */
 void World::scrolling(double frame_ratio)
@@ -348,15 +377,15 @@ void World::scrolling(double frame_ratio)
     {
       float final_scroll_x;
       if (tux.physic.get_velocity_x() > 0)
-        final_scroll_x = tux_pos_x - (screen->w - X_SPACE);
+        final_scroll_x = tux_pos_x - (screen->w - scroll_space);
       else if (tux.physic.get_velocity_x() < 0)
-        final_scroll_x = tux_pos_x - X_SPACE;
+        final_scroll_x = tux_pos_x - scroll_space;
       else
       {
         if (tux.dir == RIGHT)
-          final_scroll_x = tux_pos_x - (screen->w - X_SPACE);
+          final_scroll_x = tux_pos_x - (screen->w - scroll_space);
         else if (tux.dir == LEFT && level->back_scrolling)
-          final_scroll_x = tux_pos_x - X_SPACE;
+          final_scroll_x = tux_pos_x - scroll_space;
       }
 
       scroll_x +=   (final_scroll_x - scroll_x)
@@ -367,32 +396,32 @@ void World::scrolling(double frame_ratio)
     }
     else
     {
-      if (tux.physic.get_velocity_x() > 0 && scroll_x < tux_pos_x - (screen->w - X_SPACE))
-        scroll_x = tux_pos_x - (screen->w - X_SPACE);
-      else if (tux.physic.get_velocity_x() < 0 && scroll_x > tux_pos_x - X_SPACE && level->back_scrolling)
-        scroll_x = tux_pos_x - X_SPACE;
+      if (tux.physic.get_velocity_x() > 0 && scroll_x < tux_pos_x - (screen->w - scroll_space))
+        scroll_x = tux_pos_x - (screen->w - scroll_space);
+      else if (tux.physic.get_velocity_x() < 0 && scroll_x > tux_pos_x - scroll_space && level->back_scrolling)
+        scroll_x = tux_pos_x - scroll_space;
       else
       {
-        if (tux.dir == RIGHT && scroll_x < tux_pos_x - (screen->w - X_SPACE))
-            scroll_x = tux_pos_x - (screen->w - X_SPACE);
-        else if (tux.dir == LEFT && scroll_x > tux_pos_x - X_SPACE && level->back_scrolling)
-            scroll_x = tux_pos_x - X_SPACE;
+        if (tux.dir == RIGHT && scroll_x < tux_pos_x - (screen->w - scroll_space))
+            scroll_x = tux_pos_x - (screen->w - scroll_space);
+        else if (tux.dir == LEFT && scroll_x > tux_pos_x - scroll_space && level->back_scrolling)
+            scroll_x = tux_pos_x - scroll_space;
       }
     }
   }
 
   else /*no debug*/
   {
-    if (tux.physic.get_velocity_x() > 0 && scroll_x < tux_pos_x - (screen->w - X_SPACE))
-      scroll_x = tux_pos_x - (screen->w - X_SPACE);
-    else if (tux.physic.get_velocity_x() < 0 && scroll_x > tux_pos_x - X_SPACE && level->back_scrolling)
-      scroll_x = tux_pos_x - X_SPACE;
+    if (tux.physic.get_velocity_x() > 0 && scroll_x < tux_pos_x - (screen->w - scroll_space))
+      scroll_x = tux_pos_x - (screen->w - scroll_space);
+    else if (tux.physic.get_velocity_x() < 0 && scroll_x > tux_pos_x - scroll_space && level->back_scrolling)
+      scroll_x = tux_pos_x - scroll_space;
     else
     {
-      if (tux.dir == RIGHT && scroll_x < tux_pos_x - (screen->w - X_SPACE))
-          scroll_x = tux_pos_x - (screen->w - X_SPACE);
-      else if (tux.dir == LEFT && scroll_x > tux_pos_x - X_SPACE && level->back_scrolling)
-          scroll_x = tux_pos_x - X_SPACE;
+      if (tux.dir == RIGHT && scroll_x < tux_pos_x - (screen->w - scroll_space))
+          scroll_x = tux_pos_x - (screen->w - scroll_space);
+      else if (tux.dir == LEFT && scroll_x > tux_pos_x - scroll_space && level->back_scrolling)
+          scroll_x = tux_pos_x - scroll_space;
     }
 
   }

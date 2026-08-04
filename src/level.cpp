@@ -27,9 +27,6 @@
 #include "setup.h"
 #include "screen.h"
 #include "level.h"
-#include "physic.h"
-#include "scene.h"
-#include "tile.h"
 #include "lispreader.h"
 #include "resources.h"
 #ifndef NOSOUND
@@ -229,16 +226,17 @@ Level::~Level()
 void
 Level::init_defaults()
 {
-  name       = "UnNamed";
-  author     = "UnNamed";
+  name       = "Unnamed";
+  author     = "Unnamed";
   song_title = "Mortimers_chipdisko.mod";
-  bkgd_image = "arctis.png";
+  bkgd_image = "arctis2.jpg";
   width      = 21;
+  height      = 15;
   start_pos_x = 100;
   start_pos_y = 170;
   time_left  = 100;
   gravity    = 10.;
-  back_scrolling = false;
+  back_scrolling = true;
   hor_autoscroll_speed = 0;
   bkgd_speed = 50;
   bkgd_top.red   = 0;
@@ -248,24 +246,9 @@ Level::init_defaults()
   bkgd_bottom.green = 255;
   bkgd_bottom.blue  = 255;
 
-  for(int i = 0; i < 15; ++i)
-    {
-      ia_tiles[i].resize(width+1, 0);
-      ia_tiles[i][width] = (unsigned int) '\0';
-
-      for(int y = 0; y < width; ++y)
-        ia_tiles[i][y] = 0;
-
-      bg_tiles[i].resize(width+1, 0);
-      bg_tiles[i][width] = (unsigned int) '\0';
-      for(int y = 0; y < width; ++y)
-        bg_tiles[i][y] = 0;
-
-      fg_tiles[i].resize(width+1, 0);
-      fg_tiles[i][width] = (unsigned int) '\0';
-      for(int y = 0; y < width; ++y)
-        fg_tiles[i][y] = 0;
-    }
+  ia_tiles.resize(width*height, 0);
+  bg_tiles.resize(width*height, 0);
+  fg_tiles.resize(width*height, 0);
 }
 
 int
@@ -301,6 +284,7 @@ Level::load(const std::string& filename)
   vector<int> bg_tm;
   vector<int> fg_tm;
 
+
   int version = 0;
   if (strcmp(lisp_symbol(lisp_car(root_obj)), "supertux-level") == 0)
     {
@@ -309,6 +293,8 @@ Level::load(const std::string& filename)
       reader.read_int("version",  &version);
       if(!reader.read_int("width",  &width))
         st_abort("No width specified for level.", "");
+      height = 15;
+      reader.read_int("height",  &height);
       if (!reader.read_int("start_pos_x", &start_pos_x)) start_pos_x = 100;
       if (!reader.read_int("start_pos_y", &start_pos_y)) start_pos_y = 170;
       time_left = 500;
@@ -316,7 +302,7 @@ Level::load(const std::string& filename)
         printf("Warning no time specified for level.\n");
       }
       
-      back_scrolling = false;
+      back_scrolling = true;
       reader.read_bool("back_scrolling",  &back_scrolling);
 
       hor_autoscroll_speed = 0;
@@ -471,67 +457,24 @@ Level::load(const std::string& filename)
         }
     }
 
-  for(int i = 0; i < 15; ++i)
-    {
-      ia_tiles[i].resize(width + 1, 0);
-      bg_tiles[i].resize(width + 1, 0);
-      fg_tiles[i].resize(width + 1, 0);
-    }
+  int i = 0, size = width*height;
+  ia_tiles.resize(size, 0);
+  bg_tiles.resize(size, 0);
+  fg_tiles.resize(size, 0);
 
-  int i = 0;
-  int j = 0;
   for(vector<int>::iterator it = ia_tm.begin(); it != ia_tm.end(); ++it, ++i)
     {
-      if(j >= 15)
-        {
-        std::cerr << "Warning: Level higher than 15 interactive tiles."
-                     "Ignoring by cutting tiles.\n"
-                     "The level might not be finishable anymore!\n";
-        break;
-        }
-
-      ia_tiles[j][i] = (*it);
-      if(i == width - 1)
-        {
-          i = -1;
-          ++j;
-        }
+      ia_tiles[i] = *it;
     }
-
-  i = j = 0;
+  i = 0;
   for(vector<int>::iterator it = bg_tm.begin(); it != bg_tm.end(); ++it, ++i)
     {
-      if(j >= 15)
-        {
-        std::cerr << "Warning: Level higher than 15 background tiles."
-                     "Ignoring by cutting tiles.\n";
-        break;
-        }
-
-      bg_tiles[j][i] = (*it);
-      if(i == width - 1)
-        {
-          i = -1;
-          ++j;
-        }
+      bg_tiles[i] = *it;
     }
-
-  i = j = 0;
+  i = 0;
   for(vector<int>::iterator it = fg_tm.begin(); it != fg_tm.end(); ++it, ++i)
     {
-      if(j >= 15)
-        {
-        std::cerr << "Warning: Level higher than 15 foreground tiles."
-                     "Ignoring by cutting tiles.\n";
-        break;
-        }
-
-      fg_tiles[j][i] = (*it);
-      if(i == width - 1)
-        {
-          i = -1;
-          ++j;
-        }
+      fg_tiles[i] = *it;
     }
 
   lisp_free(root_obj);
@@ -543,10 +486,10 @@ Level::load(const std::string& filename)
 void 
 Level::save(const std::string& subset, int level)
 {
-  char filename[1024];
+  /*char filename[1024];
   char str[80];
 
-  /* Save data file: */
+  * Save data file: /
   sprintf(str, "/levels/%s/", subset.c_str());
   fcreatedir(str);
   snprintf(filename, 1024, "%s/levels/%s/level%d.stl", st_dir, subset.c_str(),
@@ -564,7 +507,7 @@ Level::save(const std::string& subset, int level)
     }
 
 
-  /* Write header: */
+  * Write header: /
   fprintf(fi,";SuperTux-Level\n");
   fprintf(fi,"(supertux-level\n");
 
@@ -583,6 +526,7 @@ Level::save(const std::string& subset, int level)
   fprintf(fi,"  (bkgd_blue_bottom %d)\n", bkgd_bottom.blue);
   fprintf(fi,"  (time %d)\n", time_left);
   fprintf(fi,"  (width %d)\n", width);
+  fprintf(fi,"  (height 15)\n", NULL);
   if(back_scrolling)
     fprintf(fi,"  (back_scrolling #t)\n"); 
   else
@@ -636,7 +580,7 @@ Level::save(const std::string& subset, int level)
 
   fprintf( fi,")\n");
 
-  fclose(fi);
+  fclose(fi);*/
 }
 
 
@@ -645,12 +589,9 @@ Level::save(const std::string& subset, int level)
 void
 Level::cleanup()
 {
-  for(int i=0; i < 15; ++i)
-    {
-      bg_tiles[i].clear();
-      ia_tiles[i].clear();
-      fg_tiles[i].clear();
-    }
+  bg_tiles.clear();
+  ia_tiles.clear();
+  fg_tiles.clear();
 
   reset_points.clear();
   name = "";
@@ -681,16 +622,16 @@ Level::load_gfx()
 }
 
 /* Load a level-specific graphic... */
-void Level::load_image(Surface** ptexture, string theme,const  char * file, int use_alpha)
-{
-  char fname[1024];
+// void Level::load_image(Surface** ptexture, string theme,const  char * file, int use_alpha)
+// {
+//   char fname[1024];
 
-  snprintf(fname, 1024, "%s/themes/%s/%s", st_dir, theme.c_str(), file);
-  if(!faccessible(fname))
-    snprintf(fname, 1024, "%s/images/themes/%s/%s", datadir.c_str(), theme.c_str(), file);
+//   snprintf(fname, 1024, "%s/themes/%s/%s", st_dir, theme.c_str(), file);
+//   if(!faccessible(fname))
+//     snprintf(fname, 1024, "%s/images/themes/%s/%s", datadir.c_str(), theme.c_str(), file);
 
-  *ptexture = new Surface(fname, use_alpha);
-}
+//   *ptexture = new Surface(fname, use_alpha);
+// }
 
 /* Change the size of a level (width) */
 void 
@@ -699,12 +640,9 @@ Level::change_size (int new_width)
   if(new_width < 21)
     new_width = 21;
 
-  for(int y = 0; y < 15; ++y)
-    {
-      ia_tiles[y].resize(new_width, 0);
-      bg_tiles[y].resize(new_width, 0);
-      fg_tiles[y].resize(new_width, 0);
-    }
+  ia_tiles.resize(new_width*height);
+  bg_tiles.resize(new_width*height);
+  fg_tiles.resize(new_width*height);
 
   width = new_width;
 }
@@ -720,13 +658,13 @@ Level::change(float x, float y, int tm, unsigned int c)
       switch(tm)
         {
         case TM_BG:
-          bg_tiles[yy][xx] = c;
+          bg_tiles[get_tile_pos(xx,yy)] = c;
           break;
         case TM_IA:
-          ia_tiles[yy][xx] = c;
+          ia_tiles[get_tile_pos(xx,yy)] = c;
           break;
         case TM_FG:
-          fg_tiles[yy][xx] = c;
+          fg_tiles[get_tile_pos(xx,yy)] = c;
           break;
         }
     }
@@ -772,27 +710,25 @@ Level::get_level_music_fast()
 unsigned int 
 Level::gettileid(float x, float y) const
 {
-  int xx, yy;
-  unsigned int c;
-
-  yy = ((int)y / 32);
-  xx = ((int)x / 32);
-
-  if (yy >= 0 && yy < 15 && xx >= 0 && xx <= width)
-    c = ia_tiles[yy][xx];
-  else
-    c = 0;
-
-  return c;
+  return get_tile_at((int)x / 32, (int)y / 32);
 }
 
 unsigned int
 Level::get_tile_at(int x, int y) const
 {
-  if(x < 0 || x > width || y < 0 || y > 14)
-    return 0;
+  if (y < 0) return 0;
+  if (y >= 14) y = 14;
+  if (x < 0) x = 0;
+  if (x >= width) x = width-1;
   
-  return ia_tiles[y][x];
+  return ia_tiles[get_tile_pos(x,y)];
 }
+
+int
+Level::get_tile_pos(int x, int y) const
+{
+  return y*width+x;
+}
+
 
 /* EOF */

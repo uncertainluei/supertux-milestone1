@@ -414,7 +414,7 @@ void st_menu(void)
   main_menu->additem(MN_GOTO, "Options",0,options_menu, MNID_OPTIONMENU);
   
 #ifndef GP2X
-  main_menu->additem(MN_ACTION,"Level Editor",0,0, MNID_LEVELEDITOR);
+  main_menu->additem(MN_DEACTIVE,"Level Editor",0,0, MNID_LEVELEDITOR);
 #endif
   main_menu->additem(MN_ACTION,"Credits",0,0, MNID_CREDITS);
   main_menu->additem(MN_ACTION,"Quit",0,0, MNID_QUITMAINMENU);
@@ -740,7 +740,7 @@ void st_general_free(void)
   delete main_menu;
 }
 
-void st_video_setup(void)
+void st_video_setup(bool force)
 {
   /* Init SDL Video: */
   if (SDL_Init(SDL_INIT_VIDEO) < 0)
@@ -767,10 +767,15 @@ void st_video_setup(void)
   }
 
   /* Open display: */
-  if(use_gl)
-    st_video_setup_gl(wnd_x, wnd_y);
-  else
-    st_video_setup_sdl(wnd_x, wnd_y);
+  if (force || use_gl != last_use_gl)
+  {
+    if(use_gl)
+      st_video_setup_gl(wnd_x, wnd_y);
+    else
+      st_video_setup_sdl(wnd_x, wnd_y);
+    last_use_gl = use_gl;
+  }
+
   if (use_fullscreen)
   {
     if (SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN) < 0)
@@ -792,7 +797,7 @@ void st_video_setup_sdl(int wnd_x, int wnd_y)
 {
   // Destroy OpenGL video
 #ifndef NOOPENGL
-  if (!screen)
+  if (glcontext)
     SDL_GL_DeleteContext(glcontext);
 #endif
   SDL_DestroyWindow(window);
