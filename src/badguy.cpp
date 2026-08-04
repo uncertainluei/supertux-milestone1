@@ -951,7 +951,7 @@ BadGuy::squish(Player* player)
     
   if(kind == BAD_MRBOMB) {
     player->jump_of_badguy(this);
-    explode(this, false); // mrbomb transforms into a bomb now
+    explode(false); // mrbomb transforms into a bomb now
     World::current()->add_score(base.x - scroll_x, base.y, 50 * player_status.score_multiplier);
     play_sound(SND_SQUISH);
     player_status.score_multiplier++;
@@ -1037,7 +1037,7 @@ BadGuy::kill_me(int score)
   if (kind == BAD_MRBOMB || kind == BAD_BOMB)
   {
     // mrbomb explodes, giving no points
-    explode(this, true);
+    explode(true);
     return;
   }
   if(kind == BAD_MRICEBLOCK) {
@@ -1064,16 +1064,16 @@ BadGuy::kill_me(int score)
   if (!seen) remove_me(); // Remove immediately if not loaded
 }
 
-void BadGuy::explode(BadGuy *badguy, bool instant)
+void BadGuy::explode(bool instant)
 {
-  if (badguy->kind == BAD_BOMB)
+  if (kind == BAD_BOMB)
   {
     if (instant)
-      badguy->explode_bomb();
+      explode_bomb();
     return;
   }
-  BadGuy* bomb = World::current()->add_bad_guy(badguy->base.x, badguy->base.y, BAD_BOMB);
-  badguy->remove_me();
+  BadGuy* bomb = World::current()->add_bad_guy(base.x, base.y, BAD_BOMB);
+  remove_me();
   if (instant)
     bomb->explode_bomb();
 }
