@@ -164,6 +164,7 @@ private:
   void handle_horizontal_input();
   void handle_vertical_input();
   void remove_powerups();
+  void set_duck(bool val);
 };
 
 #endif /*SUPERTUX_PLAYER_H*/

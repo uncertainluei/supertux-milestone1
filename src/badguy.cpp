@@ -20,10 +20,12 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
 //  02111-1307, USA.
 
+#include <SDL2/SDL_render.h>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <math.h>
+#include <pthread.h>
 
 #include "collision.h"
 #include "globals.h"
@@ -205,6 +207,7 @@ BadGuy::BadGuy(float x, float y, BadGuyKind kind_, bool stay_on_platform_)
       break;
     case BAD_JUMPY:
       turn_when_bumped = false;
+      check_tiles = false; // Make jumpy invulnerable to spikes 
       set_sprite(img_jumpy_left_up, img_jumpy_right_up);
       break;
     case BAD_BOUNCINGSNOWBALL:
@@ -858,7 +861,7 @@ BadGuy::draw()
     }
 
   Sprite* sprite = (dir == LEFT) ? sprite_left : sprite_right;
-  sprite->draw(base.x - scroll_x, base.y);
+  sprite->draw(base.x - scroll_x, base.y, dying == DYING_FALLING ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
 
   if (debug_mode)
     fillrect(base.x - scroll_x, base.y, base.width, base.height, 75,0,75, 150);
@@ -919,7 +922,7 @@ void
 BadGuy::bump()
 {
   // these can't be bumped
-  if(invulnerable || !bumpable)
+  if(dying != DYING_NOT || invulnerable || !bumpable)
     return;
 
   physic.set_velocity_y(3);
@@ -944,17 +947,14 @@ BadGuy::squish_me(Player* player)
 void
 BadGuy::squish(Player* player)
 {
-  static const int MAX_ICEBLOCK_SQUICHES = 10;
+  static const int MAX_ICEBLOCK_SQUISHES = 10;
     
   if(kind == BAD_MRBOMB) {
-    // mrbomb transforms into a bomb now
-    World::current()->add_bad_guy(base.x, base.y, BAD_BOMB);
-   
     player->jump_of_badguy(this);
+    explode(this, false); // mrbomb transforms into a bomb now
     World::current()->add_score(base.x - scroll_x, base.y, 50 * player_status.score_multiplier);
     play_sound(SND_SQUISH);
     player_status.score_multiplier++;
-    remove_me();
     return;
 
   } else if (kind == BAD_MRICEBLOCK) {
@@ -990,7 +990,7 @@ BadGuy::squish(Player* player)
 
     // check for maximum number of squiches
     squishcount++;
-    if(squishcount >= MAX_ICEBLOCK_SQUICHES) {
+    if(squishcount >= MAX_ICEBLOCK_SQUISHES) {
       kill_me(50);
       return;
     }
@@ -1049,6 +1049,8 @@ BadGuy::kill_me(int score)
     }
   }
   
+  physic.set_velocity_x(0);
+  if (physic.get_velocity_y() < 3) physic.set_velocity_y(3);
   physic.enable_gravity(true);
 
   /* Gain some points: */
@@ -1058,6 +1060,8 @@ BadGuy::kill_me(int score)
 
   /* Play death sound: */
   play_sound(SND_FALL);
+
+  if (!seen) remove_me(); // Remove immediately if not loaded
 }
 
 void BadGuy::explode(BadGuy *badguy, bool instant)

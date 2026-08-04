@@ -193,8 +193,10 @@ Player::action(double frame_ratio)
       if(!duck && on_ground() && old_base.x == base.x && old_base.y == base.y
          && collision_object_map(base))
         {
-          base.x += frame_ratio * WALK_SPEED * (dir ? 1 : -1);
+          set_duck(true);
           previous_base = old_base = base;
+          base.x += frame_ratio * WALK_SPEED * (dir ? 1 : -1);
+          collision_swept_object_map(&old_base, &base);
         }
 
       // Land:
@@ -467,21 +469,9 @@ Player::handle_input()
 
   /* Duck! */
   if (input.down == DOWN && size == BIG && !duck && physic.get_velocity_y() == 0 && on_ground())
-    {
-      duck = true;
-      base.height = 32;                             
-      base.y += 32;
-      // changing base size confuses collision otherwise
-      old_base = previous_base = base;
-    }
+      set_duck(true);
   else if(input.down == UP && size == BIG && duck && physic.get_velocity_y() == 0 && on_ground())
-    {
-      duck = false;
-      base.y -= 32;
-      base.height = 64;
-      // changing base size confuses collision otherwise
-      old_base = previous_base = base;                        
-    }
+      set_duck(false);
 }
 
 void
@@ -494,6 +484,27 @@ Player::grow()
   base.height = 64;
   base.y -= 32;
 
+  old_base = previous_base = base;
+}
+
+void
+Player::set_duck(bool val)
+{
+  if (duck == val) return;
+  duck = val;
+
+  if (!duck)
+  {
+    base.y -= 32;
+    base.height = 64;
+  }
+  else
+  {
+    base.height = 32;                             
+    base.y += 32;
+  }
+
+  // changing base size confuses collision otherwise
   old_base = previous_base = base;
 }
 
