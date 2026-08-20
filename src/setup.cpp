@@ -414,7 +414,7 @@ void st_menu(void)
   main_menu->additem(MN_GOTO, "Options",0,options_menu, MNID_OPTIONMENU);
   
 #ifndef GP2X
-  main_menu->additem(MN_DEACTIVE,"Level Editor",0,0, MNID_LEVELEDITOR);
+  main_menu->additem(MN_ACTION,"Level Editor",0,0, MNID_LEVELEDITOR);
 #endif
   main_menu->additem(MN_ACTION,"Credits",0,0, MNID_CREDITS);
   main_menu->additem(MN_ACTION,"Quit",0,0, MNID_QUITMAINMENU);
@@ -558,6 +558,7 @@ bool process_load_game_menu()
       if (access(slotfile, F_OK) != 0)
         {
           draw_intro();
+          player_status.reset(); // Reset if new save, preventing a "New Game Plus" bug if a prior save was accessed
         }
 
       fadeout();

@@ -11,13 +11,14 @@
 	you can see, your beloved Penny is not
 	here. What you did not realize is that
 	this is just one of my many fortresses,
-	spread far across the lands!
+	spread far across the lands!"
 
 	"Tux, your ambition is most honorable,
 	but futile nonetheless. With every
 	fortress you conquer of mine, I will
 	escape to another, and take Penny with
-	me. Do not be silly... it is best that
+	me. Too bad you don't know where they
+	are! Do not be silly... it is best that
 	you give up now."
 
 	Tux was sadly leaving the room, when he
@@ -26,7 +27,7 @@
 	a roughly sketched map with fortresses
 	drawn in various lands. On the corner
 	of the map was Penny's signature, a
-	drawing of the ice flower.
+	drawing of the fire flower.
 
 	Tux ran out of the fortress, map in
 	hand. No, he decided, he would not give

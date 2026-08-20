@@ -320,8 +320,9 @@ Surface* Surface::CaptureScreen()
                                 0x00FF0000, 0x0000FF00, 0x000000FF, 0
 #endif
   );
-    SDL_RenderReadPixels(renderer, NULL, captureSdl->format->format, captureSdl->pixels, captureSdl->pitch);
-    SDL_UnlockSurface(captureSdl);
+    // Currently this below code does not work, so black screen it is
+    // SDL_RenderReadPixels(renderer, NULL, captureSdl->format->format, captureSdl->pixels, captureSdl->pitch);
+    // SDL_UnlockSurface(captureSdl);
     cap_screen = new Surface(captureSdl,false);
   }
   

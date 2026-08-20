@@ -158,7 +158,10 @@ void check_contrib_menu()
       savegame = std::string(st_save_dir) + "/" + savegame + ".stsg";
       std::cout << "SaveGameName: " << savegame << "\n";
       if (!worldmap.loadgame(savegame.c_str()))
+      {
         worldmap.display_intro();
+        player_status.reset();
+      }
 
       worldmap.display();
 
@@ -180,13 +183,6 @@ void check_contrib_subset_menu()
           Menu::set_current(main_menu);
         }
     }  
-}
-
-void draw_background()
-{
-  /* Draw the title background: */
-
-  bkg_title->draw_bg();
 }
 
 void draw_demo(GameSession* session, double frame_ratio)
@@ -398,10 +394,8 @@ void title(void)
                 int slot = menu->get_active_item_id();
                 char str[1024];
                 sprintf(str,"Are you sure you want to delete slot %d?", slot);
-                
-                draw_background();
 
-                if(confirm_dialog(str))
+                if(confirm_dialog(str, bkg_title))
                   {
                   sprintf(str,"%s/slot%d.stsg", st_save_dir, slot);
                   printf("Removing: %s\n",str);

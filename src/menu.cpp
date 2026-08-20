@@ -17,29 +17,22 @@
 //  along with this program; if not, write to the Free Software
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
+#include "texture.h"
 #ifndef WIN32
 #include <sys/types.h>
-#include <ctype.h>
 #endif
 
-#include <iostream>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
 
-#include "defines.h"
 #include "globals.h"
 #include "menu.h"
 #include "screen.h"
-#include "setup.h"
 #ifndef NOSOUND
-#include "sound.h"
 #endif
-#include "scene.h"
-#include "leveleditor.h"
 #include "timer.h"
-#include "high_scores.h"
 
 #define FLICK_CURSOR_TIME 500
 
@@ -67,10 +60,8 @@ std::vector<Menu*> Menu::last_menus;
 Menu* Menu::current_ = 0;
 
 /* just displays a Yes/No text that can be used to confirm stuff */
-bool confirm_dialog(std::string text)
+bool confirm_dialog(std::string text, Surface* bkgd)
 {
-  Surface* cap_screen = Surface::CaptureScreen();
-  
   Menu* dialog = new Menu;
   dialog->additem(MN_DEACTIVE, text,0,0);
   dialog->additem(MN_HL,"",0,0);
@@ -89,7 +80,7 @@ bool confirm_dialog(std::string text)
       dialog->event(event);
     }
 
-    cap_screen->draw(0,0);
+    bkgd->draw_bg(0,0);
 
     dialog->draw();
     dialog->action();
@@ -97,13 +88,13 @@ bool confirm_dialog(std::string text)
     switch (dialog->check())
     {
     case true:
-      delete cap_screen;
+      delete bkgd;
       Menu::set_current(0);
       delete dialog;
       return true;
       break;
     case false:
-      delete cap_screen;
+      delete bkgd;
       Menu::set_current(0);
       delete dialog;
       return false;
@@ -116,8 +107,14 @@ bool confirm_dialog(std::string text)
     flipscreen();
     SDL_Delay(25);
   }
+}
 
-
+bool confirm_dialog(std::string text)
+{
+  Surface* cap_screen = Surface::CaptureScreen();
+  bool val = confirm_dialog(text, cap_screen);
+  //delete cap_screen;
+  return val;
 }
 
 void

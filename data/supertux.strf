@@ -393,10 +393,10 @@
          (x-hotspot 12)
          (x-hotspot 12)
          (fps 20)
-         (images "shared/bullet-1.png"
-                 "shared/bullet-2.png"
-                 "shared/bullet-3.png"
-                 "shared/bullet-4.png"))
+         (images "shared/powerup/fireball-1.png"
+                 "shared/powerup/fireball-2.png"
+                 "shared/powerup/fireball-3.png"
+                 "shared/powerup/fireball-4.png"))
  )
 
 ;; EOF ;;

@@ -486,10 +486,10 @@ Level::load(const std::string& filename)
 void 
 Level::save(const std::string& subset, int level)
 {
-  /*char filename[1024];
+  char filename[1024];
   char str[80];
 
-  * Save data file: /
+  /* Save data file: */
   sprintf(str, "/levels/%s/", subset.c_str());
   fcreatedir(str);
   snprintf(filename, 1024, "%s/levels/%s/level%d.stl", st_dir, subset.c_str(),
@@ -507,7 +507,7 @@ Level::save(const std::string& subset, int level)
     }
 
 
-  * Write header: /
+  /* Write header: */
   fprintf(fi,";SuperTux-Level\n");
   fprintf(fi,"(supertux-level\n");
 
@@ -535,29 +535,20 @@ Level::save(const std::string& subset, int level)
   fprintf(fi,"  (gravity %2.1f)\n", gravity);
   fprintf(fi,"  (background-tm ");
 
-  for(int y = 0; y < 15; ++y)
-    {
-      for(int i = 0; i < width; ++i)
-        fprintf(fi," %d ", bg_tiles[y][i]);
-    }
+  for(int i = 0; i < width*height; ++i)
+    fprintf(fi," %d ", bg_tiles[i]);
 
   fprintf( fi,")\n");
   fprintf(fi,"  (interactive-tm ");
 
-  for(int y = 0; y < 15; ++y)
-    {
-      for(int i = 0; i < width; ++i)
-        fprintf(fi," %d ", ia_tiles[y][i]);
-    }
+  for(int i = 0; i < width*height; ++i)
+    fprintf(fi," %d ", ia_tiles[i]);
 
   fprintf( fi,")\n");
   fprintf(fi,"  (foreground-tm ");
 
-  for(int y = 0; y < 15; ++y)
-    {
-      for(int i = 0; i < width; ++i)
-        fprintf(fi," %d ", fg_tiles[y][i]);
-    }
+  for(int i = 0; i < width*height; ++i)
+    fprintf(fi," %d ", fg_tiles[i]);
 
   fprintf( fi,")\n");
 
@@ -580,7 +571,7 @@ Level::save(const std::string& subset, int level)
 
   fprintf( fi,")\n");
 
-  fclose(fi);*/
+  fclose(fi);
 }
 
 

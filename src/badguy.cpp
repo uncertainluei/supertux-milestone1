@@ -508,7 +508,7 @@ BadGuy::action_bomb(double frame_ratio)
 
 
   // move
-  physic.apply(frame_ratio, base.x, base.y);                 
+  physic.apply(frame_ratio, base.x, base.y);
   collision_swept_object_map(&old_base,&base);
 }
 

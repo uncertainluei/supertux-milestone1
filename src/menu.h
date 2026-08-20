@@ -94,6 +94,7 @@ enum LevelEditorSettingsMenuIDs {
   };
 
 bool confirm_dialog(std::string text);
+bool confirm_dialog(std::string text, Surface* bkgd);
 
 /* Kinds of menu items */
 enum MenuItemKind {
