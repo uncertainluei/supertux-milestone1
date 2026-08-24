@@ -77,10 +77,11 @@ class BouncyBrick : public GameObject
 class FloatingScore : public GameObject
 {
  public:
-  int value;
+  char value[10];
   Timer timer;
   
-  void init(float x, float y, int s);
+  void init(float x, float y);
+  void set_value(int s);
   void action(double frame_ratio);
   void draw();
   std::string type() { return "FloatingScore"; };

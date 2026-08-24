@@ -373,6 +373,7 @@ Upgrade::collision(void* p_c_object, int c_object, CollisionType type)
       else if (kind == UPGRADE_1UP)
         {
           if(player_status.lives < MAX_LIVES) {
+            World::current()->add_life(base.x-scroll_x, base.y);
             player_status.lives++;
           }
           play_sound(SND_LIFEUP);

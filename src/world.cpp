@@ -534,7 +534,21 @@ World::add_score(float x, float y, int s)
   player_status.score += s;
 
   FloatingScore* new_floating_score = new FloatingScore();
-  new_floating_score->init(x,y,s);
+  new_floating_score->init(x,y);
+  new_floating_score->set_value(s);
+  floating_scores.push_back(new_floating_score);
+}
+
+void
+World::add_life(float x, float y)
+{
+#ifdef RES320X240
+  x=x/2;
+#endif
+
+  FloatingScore* new_floating_score = new FloatingScore();
+  new_floating_score->init(x,y);
+  sprintf(new_floating_score->value, "1UP!", 0);
   floating_scores.push_back(new_floating_score);
 }
 

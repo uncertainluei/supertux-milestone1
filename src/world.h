@@ -94,6 +94,7 @@ public:
   void activate_bad_guys();
 
   void add_score(float x, float y, int s);
+  void add_life(float x, float y);
   void add_bouncy_distro(float x, float y);
   void add_broken_brick(Tile* tile, float x, float y);
   void add_broken_brick_piece(Tile* tile, float x, float y, float xm, float ym);

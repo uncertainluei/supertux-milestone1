@@ -190,13 +190,18 @@ BouncyBrick::draw()
 }
 
 void
-FloatingScore::init(float x, float y, int s)
+FloatingScore::init(float x, float y)
 {
   base.x = x;
   base.y = y - 16;
   timer.init(true);
   timer.start(1000);
-  value = s;
+}
+
+void
+FloatingScore::set_value(int s)
+{
+  sprintf(value, "%d", s);
 }
 
 void
@@ -218,9 +223,7 @@ FloatingScore::action(double frame_ratio)
 void
 FloatingScore::draw()
 {
-  char str[10];
-  sprintf(str, "%d", value);
-  gold_text->draw(str, (int)base.x + 16 - strlen(str) * 8, (int)base.y, 1);
+  gold_text->draw(value, (int)base.x + 16 - strlen(value) * 8, (int)base.y, 1);
 }
 
 /* EOF */

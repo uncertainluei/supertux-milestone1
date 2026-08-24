@@ -543,7 +543,10 @@ Player::grabdistros()
     {
       player_status.distros = player_status.distros - DISTROS_LIFEUP;
       if(player_status.lives < MAX_LIVES)
+      {
+        World::current()->add_life(base.x-scroll_x, base.y);
         ++player_status.lives;
+      }
       /*We want to hear the sound even, if MAX_LIVES is reached*/
       play_sound(SND_LIFEUP);
     }
@@ -690,23 +693,23 @@ Player::kill(HurtMode mode)
   if (mode == SHRINK && size == BIG)
     {
       if (got_coffee)
-        {
-          got_coffee = false;
-        }
+        got_coffee = false;
       else
-        {
-          size = SMALL;
-          base.height = 32;
-          duck = false;
-        }
+      {
+        set_duck(false); // Force unduck to ensure proper hitbox positioning
+        size = SMALL;
+        base.height = 32;
+        base.y += 32; // Shift Tux down
+        old_base = previous_base = base;
+      }
       safe_timer.start(TUX_SAFE_TIME);
+      return;
     }
   else
     {
       physic.enable_gravity(true);
       physic.set_acceleration(0, 0);
       physic.set_velocity(0, 7);
-      if(dying != DYING_SQUISHED)
       --player_status.lives;
       dying = DYING_SQUISHED;
     }
