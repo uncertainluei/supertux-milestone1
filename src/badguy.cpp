@@ -881,7 +881,7 @@ BadGuy::draw()
   Sprite* sprite = (dir == LEFT) ? sprite_left : sprite_right;
   sprite->draw(base.x - scroll_x, base.y, dying == DYING_FALLING ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
 
-  //if (debug_mode)
+  if (debug_mode)
     fillrect(base.x - scroll_x, base.y, base.width, base.height, 75,0,75, 150);
 }
 
