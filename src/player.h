@@ -134,7 +134,6 @@ public:
   Timer invincible_timer;
   Timer skidding_timer;
   Timer safe_timer;
-  Timer frame_timer;
   Timer kick_timer;
   Physic physic;
 

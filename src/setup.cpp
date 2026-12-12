@@ -18,6 +18,7 @@
 //  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include <SDL2/SDL_stdinc.h>
+#include <SDL2/SDL_video.h>
 #include <assert.h>
 #include <stdio.h>
 #include <iostream>
@@ -464,7 +465,7 @@ void st_menu(void)
   options_keys_menu->additem(MN_CONTROLFIELD,"Right move", 0,0, 0,&keymap.right);
   options_keys_menu->additem(MN_CONTROLFIELD,"Jump", 0,0, 0,&keymap.jump);
   options_keys_menu->additem(MN_CONTROLFIELD,"Duck", 0,0, 0,&keymap.duck);
-  options_keys_menu->additem(MN_CONTROLFIELD,"Power/Run", 0,0, 0,&keymap.fire);
+  options_keys_menu->additem(MN_CONTROLFIELD,"Power", 0,0, 0,&keymap.fire);
   options_keys_menu->additem(MN_HL,"",0,0);
   options_keys_menu->additem(MN_BACK,"Back",0,0);
 
@@ -604,7 +605,7 @@ void process_options_menu(void)
       if(use_fullscreen != options_menu->isToggled(MNID_FULLSCREEN))
         {
           use_fullscreen = !use_fullscreen;
-          st_video_setup();
+          SDL_SetWindowFullscreen(window, use_fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_RESIZABLE);
         }
       break;
 #ifndef NOSOUND
@@ -844,7 +845,7 @@ void st_video_setup_gl(int wnd_x, int wnd_y)
   if (window == NULL)
   {
     char err[256];
-    sprintf(err, "Error: I could not set up video for 640x480 mode in OpenGL.\n"
+    sprintf(err, "Error: I could not set up video for", SCREEN_W, "x", SCREEN_H, " mode in OpenGL.\n"
                 "The Simple DirectMedia error that occured was:\n"
                 "%s\n\n", SDL_GetError());
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", err, window);

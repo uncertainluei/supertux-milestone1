@@ -109,11 +109,11 @@ void loadshared()
 
   /* Hud sprites: */
 
-  tux_life = new Surface(datadir + "/images/shared/hud/lives.png",
+  tux_life = new Surface(datadir + "/images/status/counter-lives.png",
                          USE_ALPHA);
-  hud_coins = new Surface(datadir + "/images/shared/hud/coins.png",
+  hud_coins = new Surface(datadir + "/images/status/counter-coins.png",
                          USE_ALPHA);
-  hud_time = new Surface(datadir + "/images/shared/hud/time.png",
+  hud_time = new Surface(datadir + "/images/status/counter-time.png",
                          USE_ALPHA);
 
   /* Sound effects: */

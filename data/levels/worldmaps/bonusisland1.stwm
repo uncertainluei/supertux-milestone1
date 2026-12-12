@@ -2,6 +2,7 @@
 (supertux-worldmap
   (properties 
     (name  "Bonus Island I")
+    (music "bonusmap.ogg")
     (start_pos_x 35)
     (start_pos_y 2))
   (tilemap 

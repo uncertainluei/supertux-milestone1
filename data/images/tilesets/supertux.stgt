@@ -11,7 +11,7 @@
  (tilegroup (name "Background") (tiles 24 25 63 70 71 72 73 74 106 107 108 109 110 111 295))
  (tilegroup (name "Classic-Bg") (tiles 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101))
  (tilegroup (name "Points") (tiles 132 133))
- (tilegroup (name "Bonus") (tiles 44 77 78 83 84 102 103 104 105 112 128))
+ (tilegroup (name "Bonus") (tiles 44 83 84 102 128 103 112 77 104 303 304 305 78 105 306 307 308))
  (tilegroup (name "Misc") (tiles 75 76 200 201 79 80 126 127 129 130 134 135 136 137 138 139 81 173 174))
  (tilegroup (name "Pipe") (tiles 53 54 55 56 57 58 59 60))
  (tilegroup (name "Castle") (tiles 64 65 66 67 68 69 296 297 298))
@@ -83,8 +83,8 @@
        (solid #f) (height-fallback 0))
 
  (tile (id 26)
-       (images "bonus2-1.png" "bonus2-2.png" "bonus2-3.png" "bonus2-4.png" "bonus2-5.png" "bonus2-4.png"
-               "bonus2-3.png" "bonus2-2.png" "bonus2-1.png" "bonus2-1.png" "bonus2-1.png")
+       (images "bonus/bonus-0.png" "bonus/bonus-1.png" "bonus/bonus-2.png" "bonus/bonus-3.png" "bonus/bonus-4.png" "bonus/bonus-3.png"
+               "bonus/bonus-2.png" "bonus/bonus-1.png" "bonus/bonus-0.png" "bonus/bonus-0.png" "bonus/bonus-0.png")
        (anim-speed 50)
        (solid #t)
        (fullbox #t)
@@ -249,10 +249,10 @@
 
  ;; Normal brick
  (tile (id 77)
-       (images "brick0.png")
+       (images "brick/brick0.png")
        (brick #t) (next-tile 0) (solid #t))
  (tile (id 78)
-       (images "brick1.png")
+       (images "brick/brick1.png")
        (brick #t) (next-tile 0) (solid #t))
 
  (tile (id 79)
@@ -273,8 +273,8 @@
        (distro #t))
 
  (tile (id 83)
-       (images  "bonus2-1.png" "bonus2-2.png" "bonus2-3.png" "bonus2-4.png" "bonus2-5.png" "bonus2-4.png"
-                "bonus2-3.png" "bonus2-2.png" "bonus2-1.png" "bonus2-1.png" "bonus2-1.png")
+       (images "bonus/bonus-0.png" "bonus/bonus-1.png" "bonus/bonus-2.png" "bonus/bonus-3.png" "bonus/bonus-4.png" "bonus/bonus-3.png"
+               "bonus/bonus-2.png" "bonus/bonus-1.png" "bonus/bonus-0.png" "bonus/bonus-0.png" "bonus/bonus-0.png")
        (anim-speed 50)
        (fullbox #t)
        (solid #t) 
@@ -283,7 +283,7 @@
 
  (tile (id 84)
        (solid #t) 
-       (images "bonus2-d.png")
+       (images "bonus/empty.png")
        (height-fallback 0))
 
 
@@ -307,28 +307,26 @@
  (tile (id 101) (images "bkgd-00.png") (height-fallback 97))
 
  (tile (id 102)
-       (images "bonus2-1.png" "bonus2-2.png" "bonus2-3.png" "bonus2-4.png" "bonus2-5.png" "bonus2-4.png"
-               "bonus2-3.png" "bonus2-2.png" "bonus2-1.png" "bonus2-1.png" "bonus2-1.png")
+       (images "bonus/bonus-0.png" "bonus/bonus-1.png" "bonus/bonus-2.png" "bonus/bonus-3.png" "bonus/bonus-4.png" "bonus/bonus-3.png"
+               "bonus/bonus-2.png" "bonus/bonus-1.png" "bonus/bonus-0.png" "bonus/bonus-0.png" "bonus/bonus-0.png")
        (anim-speed 50)
-       (editor-images "bonus-flower.png")
+       (editor-images "bonus/editor-fireflower.png")
        (solid #t) (fullbox #t) (data 2) (next-tile 84))
  (tile (id 103)
-       (images "bonus2-1.png" "bonus2-2.png" "bonus2-3.png" "bonus2-4.png" "bonus2-5.png" "bonus2-4.png"
-               "bonus2-3.png" "bonus2-2.png" "bonus2-1.png" "bonus2-1.png" "bonus2-1.png")
+       (images "bonus/bonus-0.png" "bonus/bonus-1.png" "bonus/bonus-2.png" "bonus/bonus-3.png" "bonus/bonus-4.png" "bonus/bonus-3.png"
+               "bonus/bonus-2.png" "bonus/bonus-1.png" "bonus/bonus-0.png" "bonus/bonus-0.png" "bonus/bonus-0.png")
        (anim-speed 50)
-       (editor-images "bonus-herring.png")
+       (editor-images "bonus/editor-star.png")
        (solid #t) (fullbox #t) (data 3) (next-tile 84))
 
  ;; Brick with bonus content
  (tile (id 104)
-       (images "brick0.png")
-       (editor-images "brick0-coin.png")
+       (images "brick/brick0.png")
+       (editor-images "brick/brick0-coin.png")
        (brick #t) (data 1) (next-tile 84) (solid #t))
-
- ;; Brick with bonus content
  (tile (id 105)
-       (images "brick1.png")
-       (editor-images "brick1-coin.png")
+       (images "brick/brick1.png")
+       (editor-images "brick/brick1-coin.png")
        (brick #t) (data 1) (next-tile 84) (solid #t))
 
  (tile (id 106)
@@ -345,8 +343,8 @@
        (images "background6.png") (solid #f) (height-fallback 0))
 
  (tile (id 112)
-       (editor-images "bonus-invisible.png")
-       (anim-speed 50) (solid #t) (fullbox #t) (next-tile 84) (data 0))
+       (editor-images "bonus/editor-invisible.png")
+       (solid #t) (fullbox #t) (next-tile 84) (data 0))
 
  (tile (id 113)
        (images "snow20.png") (solid #t) (height-fallback 9))
@@ -386,10 +384,10 @@
        (solid #f) (height-fallback 0))
 
  (tile (id 128)
-       (images "bonus2-1.png" "bonus2-2.png" "bonus2-3.png" "bonus2-4.png" "bonus2-5.png" "bonus2-4.png"
-               "bonus2-3.png" "bonus2-2.png" "bonus2-1.png" "bonus2-1.png" "bonus2-1.png")
+       (images "bonus/bonus-0.png" "bonus/bonus-1.png" "bonus/bonus-2.png" "bonus/bonus-3.png" "bonus/bonus-4.png" "bonus/bonus-3.png"
+               "bonus/bonus-2.png" "bonus/bonus-1.png" "bonus/bonus-0.png" "bonus/bonus-0.png" "bonus/bonus-0.png")
        (anim-speed 50)
-       (editor-images "bonus-1up.png") (solid #t) (fullbox #t) (data 4) (next-tile 84))
+       (editor-images "bonus/editor-1up.png") (solid #t) (fullbox #t) (data 4) (next-tile 84))
 
  (tile (id 129)
        (anim-speed 50)
@@ -674,5 +672,13 @@
  (tile (id 300) (images "spikes2.png") (solid #f) (deadly #t) (height-fallback 0))
  (tile (id 301) (images "spikes3.png") (solid #f) (deadly #t))
  (tile (id 302) (images "spikes4.png") (solid #f) (deadly #t))
+
+  ;; Brick with bonus content
+ (tile (id 303) (images "brick/brick0.png") (editor-images "brick/brick0-fireflower.png") (fullbox #t) (data 2) (next-tile 84) (solid #t))
+ (tile (id 304) (images "brick/brick0.png") (editor-images "brick/brick0-star.png") (fullbox #t) (data 3) (next-tile 84) (solid #t))
+ (tile (id 305) (images "brick/brick0.png") (editor-images "brick/brick0-1up.png") (fullbox #t) (data 4) (next-tile 84) (solid #t))
+ (tile (id 306) (images "brick/brick1.png") (editor-images "brick/brick1-fireflower.png") (fullbox #t) (data 2) (next-tile 84) (solid #t))
+ (tile (id 307) (images "brick/brick1.png") (editor-images "brick/brick1-star.png") (fullbox #t) (data 3) (next-tile 84) (solid #t))
+ (tile (id 308) (images "brick/brick1.png") (editor-images "brick/brick1-1up.png") (fullbox #t) (data 4) (next-tile 84) (solid #t))
 )
  

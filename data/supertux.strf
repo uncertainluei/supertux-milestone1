@@ -257,7 +257,7 @@
          (images "shared/badguys/bomb/left-0.png"
                  "shared/badguys/bomb/left-1.png"
                  "shared/badguys/bomb/left-2.png"
-                 "shared/badguys/bomb/left-3.png"))
+                 "shared/badguys/bomb/left-1.png"))
  (sprite (name "mrbomb-right")
          (fps 10.0)
          (x-hotspot 7)
@@ -266,7 +266,7 @@
          (images "shared/badguys/bomb/left-0.png"
                  "shared/badguys/bomb/left-1.png"
                  "shared/badguys/bomb/left-2.png"
-                 "shared/badguys/bomb/left-3.png"))
+                 "shared/badguys/bomb/left-1.png"))
  (sprite (name "mrbomb-ticking-left")
          (fps 15.0)
          (x-hotspot 3)
@@ -286,6 +286,51 @@
          (y-hotspot 32)
          (images "shared/badguys/bomb/explosion-0.png"
                  "shared/badguys/bomb/explosion-1.png"))
+
+ ;; Haywire
+ (sprite (name "haywire-left")
+         (fps 10.0)
+         (x-hotspot 3)
+         (y-hotspot 12)
+         (images "shared/badguys/haywire/left-0.png"
+                 "shared/badguys/haywire/left-1.png"
+                 "shared/badguys/haywire/left-2.png"
+                 "shared/badguys/haywire/left-1.png"))
+ (sprite (name "haywire-right")
+         (fps 10.0)
+         (x-hotspot 7)
+         (y-hotspot 12)
+         (flip-x #t)
+         (images "shared/badguys/haywire/left-0.png"
+                 "shared/badguys/haywire/left-1.png"
+                 "shared/badguys/haywire/left-2.png"
+                 "shared/badguys/haywire/left-1.png"))
+ (sprite (name "haywire-stun-left")
+         (x-hotspot 3)
+         (y-hotspot 12)
+         (images "shared/badguys/haywire/angry-1.png"))
+ (sprite (name "haywire-stun-right")
+         (x-hotspot 7)
+         (y-hotspot 12)
+         (flip-x #t)
+         (images "shared/badguys/haywire/angry-1.png"))
+ (sprite (name "haywire-ticking-left")
+         (fps 15.0)
+         (x-hotspot 3)
+         (y-hotspot 12)
+         (images "shared/badguys/haywire/angry-0.png"
+                 "shared/badguys/haywire/angry-1.png"
+                 "shared/badguys/haywire/angry-2.png"
+                 "shared/badguys/haywire/angry-1.png"))
+ (sprite (name "haywire-ticking-right")
+         (fps 15.0)
+         (x-hotspot 7)
+         (y-hotspot 12)
+         (flip-x #t)
+         (images "shared/badguys/haywire/angry-0.png"
+                 "shared/badguys/haywire/angry-1.png"
+                 "shared/badguys/haywire/angry-2.png"
+                 "shared/badguys/haywire/angry-1.png"))
 
  (sprite (name "stalactite")
          (x-hotspot 0)

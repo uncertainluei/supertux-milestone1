@@ -354,11 +354,13 @@ Upgrade::collision(void* p_c_object, int c_object, CollisionType type)
       if (kind == UPGRADE_GROWUP)
         {
           play_sound(SND_EXCELLENT);
+          World::current()->add_score(base.x-scroll_x, base.y, 100);
           pplayer->grow();
         }
       else if (kind == UPGRADE_FIREFLOWER)
         {
           play_sound(SND_COFFEE);
+          World::current()->add_score(base.x-scroll_x, base.y, 100);
           pplayer->grow();
           pplayer->got_coffee = true;
         }
@@ -367,6 +369,7 @@ Upgrade::collision(void* p_c_object, int c_object, CollisionType type)
           pplayer->invincible_timer.start(TUX_INVINCIBLE_TIME);
 #ifndef NOSOUND
           play_sound(SND_HERRING);
+          World::current()->add_score(base.x-scroll_x, base.y, 100);
           World::current()->play_music(HERRING_MUSIC);
 #endif
         }

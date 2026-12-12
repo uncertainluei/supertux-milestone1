@@ -385,5 +385,22 @@
      (south #f)
      (west  #t)
      (east  #t))				    
+
+;; From Tux Strikes Back
+(tile (id 73)
+     (image "road_nw.png")
+     (stop #t)
+     (north #t)
+     (south #f)
+     (west  #t)
+     (east  #t))
+
+(tile (id 74)
+     (image "snow9.png")
+     (stop  #f)
+     (north #f)
+     (south #f)
+     (west  #t)
+     (east  #t))
 )
 ;; EOF ;;

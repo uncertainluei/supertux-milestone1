@@ -38,6 +38,7 @@ enum BadGuyKind {
   BAD_JUMPY,
   BAD_MRBOMB,
   BAD_BOMB,
+  BAD_HAYWIRE,
   BAD_STALACTITE,
   BAD_FLAME,
   BAD_FISH,
@@ -78,7 +79,9 @@ public:
     FISH_WAIT,
 
     FLY_UP,
-    FLY_DOWN
+    FLY_DOWN,
+
+    HAYWIRE_STUN,
   };
 public:
   DyingType  dying;
@@ -143,6 +146,7 @@ private:
   void action_jumpy(double frame_ratio); 
   void action_bomb(double frame_ratio);
   void action_mrbomb(double frame_ratio);
+  void action_haywire(double frame_ratio);
   void action_stalactite(double frame_ratio);
   void action_flame(double frame_ratio);
   void action_fish(double frame_ratio);
@@ -151,6 +155,7 @@ private:
   void action_flyingsnowball(double frame_ratio);
   void action_spiky(double frame_ratio);
   void action_snowball(double frame_ratio);
+  void action_moving(double frame_ratio, bool check_cliff);
 
   void action_dead_squished(double frame_ratio);
   void action_dead_falling(double frame_ratio);

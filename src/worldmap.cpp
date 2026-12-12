@@ -988,14 +988,14 @@ WorldMap::draw_status()
   char str[80];
   sprintf(str, "%d", player_status.score);
   gold_text->draw_align(str, screen->w-8/xdiv, 4, A_RIGHT, A_TOP);
-
-  sprintf(str, "%d", player_status.distros);
-  hud_coins->draw(8/xdiv, 4);
-  gold_text->draw(str, 40/xdiv, 4, 1);
-
+  
   sprintf(str, "%d", player_status.lives);
-  tux_life->draw(8/xdiv, 24);
-  gold_text->draw_align(str, 40/xdiv, 24, A_LEFT, A_TOP);
+  tux_life->draw(8/xdiv, 4);
+  gold_text->draw(str, 40/xdiv, 4);
+  
+  sprintf(str, "%d", player_status.distros);
+  hud_coins->draw(8/xdiv, 24);
+  gold_text->draw(str, 40/xdiv, 24);
 
   if (!tux->is_moving())
     {

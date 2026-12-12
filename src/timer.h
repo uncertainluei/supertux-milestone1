@@ -48,8 +48,8 @@ class Timer
     or it is over
     YES = otherwise
     ======================================================================*/
-  int check();
-  int started();
+  bool check();
+  bool started();
 
   /*======================================================================
     return: the time left (in millisecond)

@@ -97,7 +97,6 @@ Player::init()
   invincible_timer.init(true);
   skidding_timer.init(true);
   safe_timer.init(true);
-  frame_timer.init(true);
   kick_timer.init(true);
 
   physic.reset();
@@ -154,7 +153,6 @@ Player::level_begin()
   invincible_timer.init(true);
   skidding_timer.init(true);
   safe_timer.init(true);
-  frame_timer.init(true);
 
   physic.reset();
 }
@@ -443,28 +441,6 @@ Player::handle_input()
     {
       World::current()->add_bullet(base.x, base.y, physic.get_velocity_x(), dir);
       input.old_fire = DOWN;
-    }
-
-  /* tux animations: */
-  if(!frame_timer.check())
-    {
-      frame_timer.start(25);
-      if (input.right == UP && input.left == UP)
-        {
-          frame_main = 1;
-          frame_ = 1;
-        }
-      else
-        {
-          if ((input.fire == DOWN && (global_frame_counter % 2) == 0) ||
-              (global_frame_counter % 4) == 0)
-            frame_main = (frame_main + 1) % 4;
-
-          frame_ = frame_main;
-
-          if (frame_ == 3)
-            frame_ = 1;
-        }
     }
 
   /* Duck! */

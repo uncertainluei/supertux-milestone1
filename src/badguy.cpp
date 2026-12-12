@@ -24,6 +24,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <linux/limits.h>
 #include <math.h>
 #include <pthread.h>
 
@@ -61,6 +62,13 @@ Sprite* img_mrbomb_right;
 Sprite* img_mrbomb_ticking_left;
 Sprite* img_mrbomb_ticking_right;
 Sprite* img_mrbomb_explosion;
+
+Sprite* img_haywire_left;
+Sprite* img_haywire_right;
+Sprite* img_haywire_stun_left;
+Sprite* img_haywire_stun_right;
+Sprite* img_haywire_ticking_left;
+Sprite* img_haywire_ticking_right;
 
 Sprite* img_stalactite;
 Sprite* img_stalactite_broken;
@@ -102,6 +110,8 @@ BadGuyKind  badguykind_from_string(const std::string& str)
     return BAD_MRICEBLOCK;
   if (str == "mrbomb")
     return BAD_MRBOMB;
+  if (str == "haywire")
+    return BAD_HAYWIRE;
   if (str == "stalactite")
     return BAD_STALACTITE;
   if (str == "flame")
@@ -118,7 +128,7 @@ BadGuyKind  badguykind_from_string(const std::string& str)
     return BAD_SPIKY;
   if (str == "snowball" || str == "bsod") // was bsod in old maps
     return BAD_SNOWBALL;
-  
+
   printf("Couldn't convert badguy: '%s'\n", str.c_str());
   return BAD_SNOWBALL;
 }
@@ -133,6 +143,8 @@ std::string badguykind_to_string(BadGuyKind kind)
       return "mriceblock";
     case BAD_MRBOMB:
       return "mrbomb";
+      case BAD_HAYWIRE:
+      return "haywire";
     case BAD_STALACTITE:
       return "stalactite";
     case BAD_FLAME:
@@ -185,6 +197,9 @@ BadGuy::BadGuy(float x, float y, BadGuyKind kind_, bool stay_on_platform_)
   turn_when_bumped = true;
   check_tiles = true;
 
+  // default hitbox size
+  base.width = base.height = 32;
+
   switch (kind) {
     case BAD_SNOWBALL:
       physic.set_velocity(-BADGUY_WALK_SPEED, 0);
@@ -200,6 +215,10 @@ BadGuy::BadGuy(float x, float y, BadGuyKind kind_, bool stay_on_platform_)
     case BAD_MRBOMB:
       physic.set_velocity(-BADGUY_WALK_SPEED, 0);
       set_sprite(img_mrbomb_left, img_mrbomb_right);
+      break;
+    case BAD_HAYWIRE:
+      physic.set_velocity(-BADGUY_WALK_SPEED, 0);
+      set_sprite(img_haywire_left, img_haywire_right);
       break;
     case BAD_BOMB:
       disable_collision = true;
@@ -257,6 +276,8 @@ BadGuy::BadGuy(float x, float y, BadGuyKind kind_, bool stay_on_platform_)
       physic.enable_gravity(true);
       set_sprite(img_lavaball_down, img_lavaball_down);
       return; // Do not correct position if it is inside a wall
+    default:
+      return;
   }
   // if we're in a solid tile at start correct that now
   if(collision_object_map(base)) 
@@ -272,72 +293,56 @@ void
 BadGuy::action_mriceblock(double frame_ratio)
 {
   Player& tux = *World::current()->get_tux();
-
-  if(mode != HELD)
-    fall();
-  
-  /* Move left/right: */
-  if (mode != HELD)
+  if (mode == HELD)
+  {
+    /* FIXME: The pbad object shouldn't know about pplayer objects. */
+    /* If we're holding the iceblock */
+    dir = tux.dir;
+    if(dir==RIGHT)
     {
-      // move
-      physic.apply(frame_ratio, base.x, base.y);
-      if (dying != DYING_FALLING)
-        collision_swept_object_map(&old_base,&base);
+        base.x = tux.base.x + 16;
+        base.y = tux.base.y + tux.base.height/1.5 - base.height;
     }
-  else if (mode == HELD)
-    { /* FIXME: The pbad object shouldn't know about pplayer objects. */
-      /* If we're holding the iceblock */
-      dir = tux.dir;
-      if(dir==RIGHT)
-        {
-          base.x = tux.base.x + 16;
-          base.y = tux.base.y + tux.base.height/1.5 - base.height;
-        }
-      else /* facing left */
-        {
-          base.x = tux.base.x - 16;
-          base.y = tux.base.y + tux.base.height/1.5 - base.height;
-        }
-      if(collision_object_map(base))
-        {
-          base.x = tux.base.x;
-          base.y = tux.base.y + tux.base.height/1.5 - base.height;
-        }
-
-      if(tux.input.fire != DOWN) /* SHOOT! */
-        {
-          if(dir == LEFT)
-            base.x -= 24;
-          else
-            base.x += 24;
-          old_base = base;
-
-          mode=KICK;
-          tux.kick_timer.start(KICKING_TIME);
-          set_sprite_mriceblock(true);
-          physic.set_velocity_x((dir == LEFT) ? -3.5 : 3.5);
-          play_sound(SND_KICK);
-        }
-    }
-
-  if (!dying)
+    else /* facing left */
     {
-      int changed = dir;
-      check_horizontal_bump();
-      if(mode == KICK && changed != dir)
-        play_sound(SND_RICOCHET, base.x);
+        base.x = tux.base.x - 16;
+        base.y = tux.base.y + tux.base.height/1.5 - base.height;
     }
+    if(collision_object_map(base))
+    {
+        base.x = tux.base.x;
+        base.y = tux.base.y + tux.base.height/1.5 - base.height;
+    }
+
+    if(tux.input.fire != DOWN) /* SHOOT! */
+    {
+        if(dir == LEFT)
+          base.x -= 24;
+        else
+          base.x += 24;
+        old_base = base;
+
+        mode=KICK;
+        tux.kick_timer.start(KICKING_TIME);
+        set_sprite_mriceblock(true);
+        physic.set_velocity((dir == LEFT) ? -3.5 : 3.5, 0); // Prevent them from falling Mega Man 1-style
+        play_sound(SND_KICK);
+    }
+    return;
+  }
+
+  int changed = dir;
+  action_moving(frame_ratio, mode != KICK && stay_on_platform);
+  if(mode == KICK && changed != dir)
+    play_sound(SND_RICOCHET, base.x);
 
   /* Handle mode timer: */
-  if (mode == FLAT)
-    {
-      if(!timer.check())
-        {
-          mode = NORMAL;
-          set_sprite_mriceblock(false);
-          physic.set_velocity( (dir == LEFT) ? -BADGUY_WALK_SPEED : BADGUY_WALK_SPEED, 0);
-        }
-    }
+  if (mode == FLAT && !timer.check())
+  {
+    mode = NORMAL;
+    set_sprite_mriceblock(false);
+    physic.set_velocity( (dir == LEFT) ? -BADGUY_WALK_SPEED : BADGUY_WALK_SPEED, 0);
+  }
 }
 
 void
@@ -413,24 +418,6 @@ BadGuy::fall()
     }
   // no gravity anymore please
   physic.enable_gravity(false);
-
-  if (stay_on_platform && mode == NORMAL)
-  {
-    if (!issolid(base.x + ((dir == LEFT) ? 0 : base.width),
-                  base.y + base.height))
-    {
-      if (dir == LEFT)
-      {
-        dir = RIGHT;
-        physic.set_velocity_x(fabsf(physic.get_velocity_x()));
-      } 
-      else
-      {
-        dir = LEFT;
-        physic.set_velocity_x(-fabsf(physic.get_velocity_x()));
-      }
-    }
-  }
 }
 
 void
@@ -479,10 +466,51 @@ BadGuy::action_jumpy(double frame_ratio)
 void
 BadGuy::action_mrbomb(double frame_ratio)
 {
-  check_horizontal_bump(true);
-  fall();
-  physic.apply(frame_ratio, base.x, base.y);
-  collision_swept_object_map(&old_base,&base); 
+  action_moving(frame_ratio, true);
+}
+
+void
+BadGuy::action_haywire(double frame_ratio)
+{
+  static const int TICKINGTIME = 4000;
+  Player& tux = *World::current()->get_tux();
+
+  if (mode == BOMB_TICKING)
+  {
+    action_moving(frame_ratio, dir != tux.base.x > base.x);
+
+    // jump when we're about to fall
+    if (physic.get_velocity_y() == 0 && 
+            !issolid(base.x+base.width/2, base.y + base.height)) {
+      physic.enable_gravity(true);
+      physic.set_velocity_y(3);
+    }
+
+    if (!timer.check())
+      explode(true);
+
+    return;
+  }
+
+  action_moving(frame_ratio, true);
+
+  if (mode == HAYWIRE_STUN)
+  {
+    if (!timer.check())
+    {
+      mode = BOMB_TICKING;
+      set_sprite(img_haywire_ticking_left, img_haywire_ticking_right);
+      timer.start(TICKINGTIME);
+
+      physic.set_velocity_x(1.8);
+      dir = RIGHT;
+      if(tux.base.x <= base.x)
+      {
+        dir = LEFT;
+        physic.set_velocity_x(-1.8);
+      }
+    }
+  }
 }
 
 void
@@ -658,22 +686,14 @@ void
 BadGuy::action_bouncingsnowball(double frame_ratio)
 {
   static const float JUMPV = 4.5;
-    
-  fall();
+  action_moving(frame_ratio, false);
 
   // jump when on ground
-  mode = NORMAL;
   if(issolid(base.x, base.y+32))
     {
       physic.set_velocity_y(JUMPV);
       physic.enable_gravity(true);
     }
-
-  // check for right/left collisions
-  check_horizontal_bump();
-
-  physic.apply(frame_ratio, base.x, base.y);
-  collision_swept_object_map(&old_base, &base);
 }
 
 void
@@ -717,28 +737,13 @@ BadGuy::action_flyingsnowball(double frame_ratio)
 void
 BadGuy::action_spiky(double frame_ratio)
 {
-  check_horizontal_bump();
-  fall();
-#if 0
-  // jump when we're about to fall
-  if (physic.get_velocity_y() == 0 && 
-          !issolid(base.x+base.width/2, base.y + base.height)) {
-    physic.enable_gravity(true);
-    physic.set_velocity_y(2);
-  }
-#endif
-
-  physic.apply(frame_ratio, base.x, base.y);
-  collision_swept_object_map(&old_base,&base);   
+  action_moving(frame_ratio, stay_on_platform);
 }
 
 void
 BadGuy::action_snowball(double frame_ratio)
 {
-  check_horizontal_bump();
-  fall();
-  physic.apply(frame_ratio, base.x, base.y);
-  collision_swept_object_map(&old_base,&base);
+  action_moving(frame_ratio, stay_on_platform);
 }
 
 void
@@ -761,6 +766,15 @@ BadGuy::action_dead_falling(double frame_ratio)
 }
 
 void
+BadGuy::action_moving(double frame_ratio, bool check_cliff)
+{
+  check_horizontal_bump(check_cliff);
+  fall();
+  physic.apply(frame_ratio, base.x, base.y);
+  collision_swept_object_map(&old_base,&base); 
+}
+
+void
 BadGuy::action(double frame_ratio)
 {
   // Remove if it's far off the screen:
@@ -771,11 +785,13 @@ BadGuy::action(double frame_ratio)
     }
 
   // BadGuy fall below the ground
+  if (kind != BAD_FLAME && 
 #ifndef RES320X240
-  if (base.y > screen->h) {
+  base.y > screen->h
 #else
-  if (base.y > 640) {
+  base.y > 640
 #endif
+  ) {
     remove_me();
     return;
   }
@@ -814,6 +830,8 @@ BadGuy::action(double frame_ratio)
       return action_mrbomb(frame_ratio);
     case BAD_BOMB:
       return action_bomb(frame_ratio);
+    case BAD_HAYWIRE:
+      return action_haywire(frame_ratio);
     case BAD_STALACTITE:
       return action_stalactite(frame_ratio);
     case BAD_FLAME:
@@ -863,38 +881,31 @@ BadGuy::draw()
   Sprite* sprite = (dir == LEFT) ? sprite_left : sprite_right;
   sprite->draw(base.x - scroll_x, base.y, dying == DYING_FALLING ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
 
-  if (debug_mode)
+  //if (debug_mode)
     fillrect(base.x - scroll_x, base.y, base.width, base.height, 75,0,75, 150);
 }
 
 void
 BadGuy::set_sprite(Sprite* left, Sprite* right) 
 {
-  if (1)
-    {
-      base.width = 32;
-      base.height = 32;
+  /* FIXME: Using the image size for the physics and collision is
+  * a bad idea, since images should always overlap their physical
+  * representation
+  
+  if(left != 0) {
+    if(base.width == 0 && base.height == 0) {
+      base.width  = left->get_width();
+      base.height = left->get_height();
+    } else if(base.width != left->get_width() || base.height != left->get_height()) {
+      base.x -= (left->get_width() - base.width) / 2;
+      base.y -= left->get_height() - base.height;
+      base.width = left->get_width();
+      base.height = left->get_height();
+      old_base = base;
     }
-  else
-    {
-      // FIXME: Using the image size for the physics and collision is
-      // a bad idea, since images should always overlap there physical
-      // representation
-      if(left != 0) {
-        if(base.width == 0 && base.height == 0) {
-          base.width  = left->get_width();
-          base.height = left->get_height();
-        } else if(base.width != left->get_width() || base.height != left->get_height()) {
-          base.x -= (left->get_width() - base.width) / 2;
-          base.y -= left->get_height() - base.height;
-          base.width = left->get_width();
-          base.height = left->get_height();
-          old_base = base;
-        }
-      } else {
-        base.width = base.height = 0;
-      }
-    }
+  } else {
+    base.width = base.height = 0;
+  } */
 
   animation_offset = 0;
   sprite_left  = left;
@@ -948,17 +959,39 @@ void
 BadGuy::squish(Player* player)
 {
   static const int MAX_ICEBLOCK_SQUISHES = 10;
-    
-  if(kind == BAD_MRBOMB) {
-    player->jump_of_badguy(this);
-    explode(false); // mrbomb transforms into a bomb now
-    World::current()->add_score(base.x - scroll_x, base.y, 50 * player_status.score_multiplier);
-    play_sound(SND_SQUISH);
-    player_status.score_multiplier++;
-    return;
-
-  } else if (kind == BAD_MRICEBLOCK) {
-    if (mode == NORMAL || mode == KICK)
+  
+  switch (kind) {
+    case BAD_MRBOMB:
+      player->jump_of_badguy(this);
+      explode(false); // mrbomb transforms into a bomb now
+      World::current()->add_score(base.x - scroll_x, base.y, 50 * player_status.score_multiplier);
+      play_sound(SND_SQUISH);
+      player_status.score_multiplier++;
+      return;
+    case BAD_HAYWIRE:
+      if (mode == BOMB_TICKING) return;
+      player->jump_of_badguy(this);
+      if (mode == NORMAL)
+      {
+        mode = HAYWIRE_STUN;
+        set_sprite(img_haywire_stun_left, img_haywire_stun_right);
+        physic.set_velocity_x(0);
+        World::current()->add_score(base.x - scroll_x, base.y, 50 * player_status.score_multiplier);
+        play_sound(SND_SQUISH);
+        timer.start(500);
+      }
+      return;
+    case BAD_MRICEBLOCK:
+      player->jump_of_badguy(this);
+      squishcount++;
+      if (squishcount >= MAX_ICEBLOCK_SQUISHES)
+      {
+        kill_me(50 * player_status.score_multiplier);
+        player_status.score_multiplier++;
+        return;
+      }
+      player_status.score_multiplier++;
+      if (mode == NORMAL || mode == KICK)
       {
         /* Flatten! */
         play_sound(SND_STOMP);
@@ -967,7 +1000,8 @@ BadGuy::squish(Player* player)
         physic.set_velocity_x(0);
 
         timer.start(4000);
-      } else if (mode == FLAT) {
+        return;
+      } if (mode == FLAT) {
         /* Kick! */
         play_sound(SND_KICK);
 
@@ -983,48 +1017,32 @@ BadGuy::squish(Player* player)
         player->kick_timer.start(KICKING_TIME);
         set_sprite_mriceblock(true);
       }
-
-    player->jump_of_badguy(this);
-
-    player_status.score_multiplier++;
-
-    // check for maximum number of squiches
-    squishcount++;
-    if(squishcount >= MAX_ICEBLOCK_SQUISHES) {
-      kill_me(50);
+      return;
+    case BAD_FISH:
+      // fish can only be killed when falling down
+      if (physic.get_velocity_y() >= 0)
+      
+      squish_me(player);
+      dying = DYING_FALLING;
+      return;
+    case BAD_BOUNCINGSNOWBALL:
+      squish_me(player);
+      set_sprite(img_bouncingsnowball_squished_left,img_bouncingsnowball_squished_right);
+      return;
+    case BAD_FLYINGSNOWBALL:
+      squish_me(player);
+      set_sprite(img_flyingsnowball_squished_left,img_flyingsnowball_squished_right);
+      return;
+    case BAD_SNOWBALL:
+      squish_me(player);
+      if (stay_on_platform)
+        set_sprite(img_smartball_squished_left, img_smartball_squished_right);
+      else
+        set_sprite(img_snowball_squished_left, img_snowball_squished_right);
+      return;
+    default:
       return;
     }
-    
-    return;
-  } else if(kind == BAD_FISH) {
-    // fish can only be killed when falling down
-    if(physic.get_velocity_y() >= 0)
-      return;
-    
-    player->jump_of_badguy(this);
-	      
-    World::current()->add_score(base.x - scroll_x, base.y, 25 * player_status.score_multiplier);
-    player_status.score_multiplier++;
-     
-    // simply remove the fish...
-    remove_me();
-    return;
-  } else if(kind == BAD_BOUNCINGSNOWBALL) {
-    squish_me(player);
-    set_sprite(img_bouncingsnowball_squished_left,img_bouncingsnowball_squished_right);
-    return;
-  } else if(kind == BAD_FLYINGSNOWBALL) {
-    squish_me(player);
-    set_sprite(img_flyingsnowball_squished_left,img_flyingsnowball_squished_right);
-    return;
-  } else if(kind == BAD_SNOWBALL) {
-    squish_me(player);
-    if (stay_on_platform)
-      set_sprite(img_smartball_squished_left, img_smartball_squished_right);
-    else
-      set_sprite(img_snowball_squished_left, img_snowball_squished_right);
-    return;
-  }
 }
 
 void
@@ -1034,7 +1052,7 @@ BadGuy::kill_me(int score)
     return;
 
   dying = DYING_FALLING;
-  if (kind == BAD_MRBOMB || kind == BAD_BOMB)
+  if (kind == BAD_MRBOMB || kind == BAD_BOMB || kind == BAD_HAYWIRE)
   {
     // mrbomb explodes, giving no points
     explode(true);
@@ -1073,6 +1091,7 @@ void BadGuy::explode(bool instant)
     return;
   }
   BadGuy* bomb = World::current()->add_bad_guy(base.x, base.y, BAD_BOMB);
+  bomb->dir = dir; // Set direction to account
   remove_me();
   if (instant)
     bomb->explode_bomb();
@@ -1126,9 +1145,13 @@ BadGuy::collision(void *p_c_object, int c_object, CollisionType type)
       {
         pbad_c->kill_me(50);
       }
-
       /* Kill any badguys that get hit by stalactite */
       else if (kind == BAD_STALACTITE && !disable_collision)
+      {
+        pbad_c->kill_me(50);
+      }
+      /* Kill any badguys that get run over by haywire */
+      else if (kind == BAD_HAYWIRE && mode == BOMB_TICKING)
       {
         pbad_c->kill_me(50);
       }
@@ -1182,7 +1205,7 @@ BadGuy::collision(void *p_c_object, int c_object, CollisionType type)
     case CO_PLAYER:
       Player* player = static_cast<Player*>(p_c_object);
       /* Get kicked if were flat */
-      if (mode == FLAT && !disable_collision && !dying)
+      if (kind == BAD_MRICEBLOCK && mode == FLAT && !disable_collision && !dying)
       {
         play_sound(SND_KICK);
 
@@ -1201,6 +1224,11 @@ BadGuy::collision(void *p_c_object, int c_object, CollisionType type)
         player->kick_timer.start(KICKING_TIME);
         set_sprite_mriceblock(true);
       }
+      else if (kind == BAD_HAYWIRE && mode == BOMB_TICKING)
+      {
+        explode(true);
+      }
+
       break;
 
     }
@@ -1232,6 +1260,14 @@ void load_badguy_gfx()
   img_mrbomb_ticking_left = sprite_manager->load("mrbomb-ticking-left");
   img_mrbomb_ticking_right = sprite_manager->load("mrbomb-ticking-right");
   img_mrbomb_explosion = sprite_manager->load("mrbomb-explosion");
+
+  img_haywire_left = sprite_manager->load("haywire-left");
+  img_haywire_right = sprite_manager->load("haywire-right");
+  img_haywire_stun_left = sprite_manager->load("haywire-stun-left");
+  img_haywire_stun_right = sprite_manager->load("haywire-stun-right");
+  img_haywire_ticking_left = sprite_manager->load("haywire-ticking-left");
+  img_haywire_ticking_right = sprite_manager->load("haywire-ticking-right");
+
   img_stalactite = sprite_manager->load("stalactite");
   img_stalactite_broken = sprite_manager->load("stalactite-broken");
 

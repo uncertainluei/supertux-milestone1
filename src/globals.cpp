@@ -19,6 +19,8 @@
 //  02111-1307, USA.
 
 #include "globals.h"
+#include <SDL2/SDL_events.h>
+#include <cstdio>
 
 /** The datadir prefix prepended when loading game data file */
 std::string datadir;
@@ -110,34 +112,20 @@ int wait_for_event(SDL_Event& event,unsigned int min_delay, unsigned int max_del
 
   /* Handle events: */
 
-  for(i = 0; maxdelay.check() || !i; ++i)
+  while (maxdelay.check())
     {
       while (SDL_PollEvent(&event))
         {
           if(!mindelay.check())
             {
-              if (event.type == SDL_QUIT)
-                {
-                  /* Quit event - quit: */
+              switch (event.type) {
+                case SDL_QUIT:
                   return 2;
-                }
-              else if (event.type == SDL_KEYDOWN)
-                {
-                  /* Keypress - skip intro: */
-
+                case SDL_KEYDOWN:
+                case SDL_JOYBUTTONDOWN:
+                case SDL_MOUSEBUTTONDOWN:
                   return 1;
-                }
-              else if (event.type == SDL_JOYBUTTONDOWN)
-                {
-                  /* Fire button - skip intro: */
-
-                  return 1;
-                }
-              else if (event.type == SDL_MOUSEBUTTONDOWN)
-                {
-                  /* Mouse button - skip intro: */
-                  return 1;
-                }
+              }
             }
         }
       SDL_Delay(10);
